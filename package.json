@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "start": "node servidor/estatico.js",
+    "app": "node servidor/app.js",
     "test": "node --test"
   },
   "dependencies": {

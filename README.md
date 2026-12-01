@@ -24,7 +24,7 @@ Idea de un profesor de Javier (1 dic 2026).
 
 ## Instalar en otra computadora (p. ej. tu laptop)
 
-Necesita **Node.js** y un navegador (Chrome, Edge o Firefox). La única librería es **Yjs** (tiempo real), auditada y fijada a versiones
+Necesita **Node.js** y **Edge o Chrome** (Windows ya trae Edge). La única librería es **Yjs** (tiempo real), auditada y fijada a versiones
 exactas (`docs/auditoria-yjs.md`); el archivo `.npmrc` impide que corra cualquier script al instalar. Funciona sin internet.
 
 1. **Instala Node.js** (versión 20 LTS o más nueva), solo de la página oficial: https://nodejs.org → botón **LTS** → siguiente, siguiente, instalar.
@@ -42,15 +42,19 @@ exactas (`docs/auditoria-yjs.md`); el archivo `.npmrc` impide que corra cualquie
    npm ci
    ```
    Si te lo saltas, Raíz funciona igual pero sin tiempo real.
-4. **Ábrelo:**
+4. **Ábrelo como aplicación** (su propia ventana, sin barra de direcciones ni pestañas):
    ```bash
-   npm start
+   npm run app
    ```
-   y entra en el navegador a **http://localhost:5173**. Para cerrarlo, en la terminal: `Ctrl + C`.
-5. **Para actualizar** a la versión más nueva: `git pull` y otra vez `npm ci` dentro de la carpeta (o vuelve a descargar el ZIP).
-   Tus documentos no se pierden: los guardas como `.raiz`, y el último que editaste queda en el navegador.
+   Al cerrar la ventana, Raíz se apaga solo. Si la abres otra vez mientras sigue abierta, se abre otra ventana conectada en vivo.
+5. **Ponlo en el menú Inicio** (Windows, una sola vez): clic derecho en `instalar-menu-inicio.ps1` → **Ejecutar con PowerShell**.
+   Desde entonces lo abres como cualquier programa: tecla Windows → «Raíz» (sin consola). Ahí mismo puedes anclarlo a la barra de tareas.
+   No crea nada en el Escritorio; para quitarlo, Win+R → `shell:programs` y borra «Raíz».
+6. **Para actualizar** a la versión más nueva: `git pull` y otra vez `npm ci` dentro de la carpeta (o vuelve a descargar el ZIP).
+   Tus documentos no se pierden: los guardas como `.raiz`, y el último que editaste queda guardado en la app.
 
-Si `npm start` dice que el puerto está ocupado, usa otro: en PowerShell `$env:PUERTO=5174; npm start`.
+Usa Edge o Chrome (Windows ya trae Edge). Si quieres usarlo en el navegador normal, `npm start` y entra a **http://localhost:5173**
+(si el puerto está ocupado: en PowerShell `$env:PUERTO=5174; npm start`).
 
 Para correr las pruebas: `npm test`.
 
