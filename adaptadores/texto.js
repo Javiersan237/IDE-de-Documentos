@@ -13,7 +13,8 @@ export function exportar(arbol) {
         lineas.push(`    columna #${c.id} ${q(c.props.titulo)} {`, ...c.hijos.map(k => `      tarjeta #${k.id} ${q(k.props.texto)}`), "    }");
       }
       lineas.push("  }");
-    } else lineas.push(`  ${n.tipo} #${n.id} ${q(n.props.texto ?? "")}${n.props.nivel > 1 ? ` nivel ${n.props.nivel}` : ""}`);
+    } else if (n.tipo === "opaco") lineas.push(`  opaco #${n.id} ${q(n.props.clase || "elemento")} de ${q(n.props.formato)}`);
+    else lineas.push(`  ${n.tipo} #${n.id} ${q(n.props.texto ?? "")}${n.props.nivel > 1 ? ` nivel ${n.props.nivel}` : ""}`);
   }
   return [...lineas, "}"].join("\n") + "\n";
 }

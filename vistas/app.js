@@ -13,6 +13,7 @@ import * as pptx from "../adaptadores/pptx.js";
 import * as docxLeer from "../adaptadores/docx-leer.js";
 import * as xlsxLeer from "../adaptadores/xlsx-leer.js";
 import * as pptxLeer from "../adaptadores/pptx-leer.js";
+import { imagen } from "../adaptadores/opaco.js";
 
 const { esc } = html;
 const $ = id => document.getElementById(id);
@@ -54,6 +55,10 @@ function vDoc(r) {
     if (h.tipo === "tabla") return tabla(h);
     if (h.tipo === "tablero") return `<section data-id="${esc(h.id)}"><h2>${esc(h.props.titulo || "Tablero")}</h2>${h.hijos.map(c =>
       `<b>${esc(c.props.titulo)}</b><ul class="tareas">${c.hijos.map(k => `<li data-id="${esc(k.id)}" class="${/^hecho$/i.test(c.props.titulo) ? "hecha" : ""}">${esc(k.props.texto)}</li>`).join("")}</ul>`).join("")}</section>`;
+    if (h.tipo === "opaco") {
+      const src = imagen(h);
+      return `<figure class="opaco" data-id="${esc(h.id)}">${src ? `<img src="${src}" alt="">` : ""}<figcaption>${esc(h.props.clase || "elemento")} de Word conservado tal cual · #${esc(h.id)}</figcaption></figure>`;
+    }
     return "";
   }).join("")}<div class="agregar"><button data-agregar="titulo">+ Título</button><button data-agregar="parrafo">+ Párrafo</button></div></article>`;
 }

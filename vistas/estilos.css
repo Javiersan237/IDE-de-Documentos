@@ -42,6 +42,7 @@ pre .id{cursor:pointer}
 table{border-collapse:collapse;margin:6px 0 16px}
 th,td{border-bottom:1px solid var(--rule);padding:6px 10px;text-align:left}
 td.n{text-align:right;font-variant-numeric:tabular-nums}
+.opaco{margin:10px 0 14px;padding:10px;border:1px dashed var(--rule);background:var(--pan)}.opaco img{max-width:100%;max-height:360px;display:block;margin-bottom:6px}.opaco figcaption{font-size:12.5px;color:var(--mute)}
 .tareas{list-style:none;padding:0}.tareas li::before{content:"☐ "}.tareas li.hecha::before{content:"☑ "}
 .agregar{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
 .hoja th{background:var(--pan);color:var(--mute);font-size:12px;text-align:center}

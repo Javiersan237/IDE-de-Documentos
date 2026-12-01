@@ -54,6 +54,7 @@ En el IDE:
 - **Con el ratón:** escribe en títulos, párrafos y celdas (Enter guarda, Esc cancela), arrastra tarjetas entre columnas, «+ Párrafo», «+ Tarjeta».
 - **Con código:** escribe una línea en el panel derecho, p. ej. `doc["k1"].mover("Hecho")` o `doc["tb1"].celda(1, 2) = 25`.
 - Las dos formas generan la **misma operación**: la ves abajo en «Operaciones», y se deshace igual (botón o Ctrl+Z).
+- **Lo que Raíz aún no edita** (imágenes, ecuaciones, índices de Word) se conserva tal cual como «nodo opaco» y regresa intacto al exportar a Word.
 - **Abrir** `.raiz`, `.md`, `.csv`, **Word (`.docx`)**, **Excel (`.xlsx`)** o **PowerPoint (`.pptx`)**; **Guardar** `.raiz`; **Exportar** a Word (.docx), Excel (.xlsx), PowerPoint (.pptx), Markdown, HTML, CSV o JSON. Lo último que editaste se guarda solo en el navegador.
 
 Ejemplo del núcleo:

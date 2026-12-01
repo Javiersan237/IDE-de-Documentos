@@ -3,6 +3,8 @@
 // tablero -> Título 2 + una lista de casillas por columna.
 import { zip } from "./zip.js";
 import { nivel } from "./comun.js";
+import { resolver } from "./xml.js";
+import { deB64 } from "./opaco.js";
 
 const x = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
@@ -28,9 +30,11 @@ export function documentXml(arbol) {
       return p(n.props.titulo || "Tablero", { estilo: "Heading2" }) + n.hijos.map(c =>
         p(c.props.titulo, { negrita: true }) + c.hijos.map(k => p(`${/^hecho$/i.test(c.props.titulo) ? "☑" : "☐"} ${k.props.texto}`)).join("")).join("");
     }
+    if (n.tipo === "opaco" && n.props.formato === "docx") return n.props.xml;   // tal cual llegó (imagen, ecuación…)
     return "";
   }).join("");
-  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${W}><w:body>${cuerpo}<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  const ns = Object.entries(Object.assign({}, ...opacos(arbol).map(o => o.props.ns || {}))).map(([k, v]) => ` ${k}="${x(v)}"`).join("");
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${W}${ns}><w:body>${cuerpo}<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`;
 }
 
 const ESTILOS = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles ${W}>
@@ -41,13 +45,23 @@ const ESTILOS = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:style
 <w:style w:type="paragraph" w:styleId="Heading3"><w:name w:val="heading 3"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:keepNext/><w:spacing w:before="160" w:after="60"/><w:outlineLvl w:val="2"/></w:pPr><w:rPr><w:b/><w:sz w:val="24"/></w:rPr></w:style>
 </w:styles>`;
 
+const opacos = arbol => arbol.hijos.filter(n => n.tipo === "opaco" && n.props.formato === "docx");
+
 export function exportar(arbol) {
+  // Archivos a los que apuntan los nodos opacos (imágenes…): mismas rutas y mismos rId que en el original.
+  const refs = new Map();
+  for (const o of opacos(arbol)) for (const [rid, r] of Object.entries(o.props.partes || {})) refs.set(rid, r);
+  const internas = [...refs.values()].filter(r => !r.externo && r.b64).map(r => ({ ...r, ruta: resolver("word/document.xml", r.destino) }));
+  const unicas = [...new Map(internas.map(r => [r.ruta, r])).values()];
   return zip([
-    { nombre: "[Content_Types].xml", datos: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>' },
+    { nombre: "[Content_Types].xml", datos: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>' +
+      unicas.filter(r => r.contenido).map(r => `<Override PartName="/${x(r.ruta)}" ContentType="${x(r.contenido)}"/>`).join("") + "</Types>" },
     { nombre: "_rels/.rels", datos: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>' },
-    { nombre: "word/_rels/document.xml.rels", datos: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>' },
+    { nombre: "word/_rels/document.xml.rels", datos: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdRaizEstilos" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+      [...refs].map(([rid, r]) => `<Relationship Id="${x(rid)}" Type="${x(r.tipo)}" Target="${x(r.destino)}"${r.externo ? ' TargetMode="External"' : ""}/>`).join("") + "</Relationships>" },
     { nombre: "word/document.xml", datos: documentXml(arbol) },
     { nombre: "word/styles.xml", datos: ESTILOS },
+    ...unicas.map(r => ({ nombre: r.ruta, datos: deB64(r.b64) })),
   ]);
 }
 

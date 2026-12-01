@@ -1,5 +1,6 @@
 // Adaptador HTML: página completa. Cada nodo conserva su ID como id="", listo para CSS o JavaScript.
 import { nivel } from "./comun.js";
+import { imagen } from "./opaco.js";
 
 export const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
@@ -16,6 +17,10 @@ export function cuerpo(arbol) {
       return `<section id="${esc(n.id)}" class="tablero"><h2>${esc(n.props.titulo || "Tablero")}</h2>${n.hijos.map(c =>
         `<div id="${esc(c.id)}" class="columna"><h3>${esc(c.props.titulo)}</h3><ul>${
           c.hijos.map(k => `<li id="${esc(k.id)}">${esc(k.props.texto)}</li>`).join("")}</ul></div>`).join("")}</section>`;
+    }
+    if (n.tipo === "opaco") {   // imagen conservada: se ve; lo demás solo existe en su formato original
+      const src = imagen(n);
+      return src ? `<figure id="${esc(n.id)}"><img src="${src}" alt="" style="max-width:100%"></figure>` : `<!-- ${esc(n.props.clase || "elemento")} conservado de ${esc(n.props.formato)} -->`;
     }
     return "";
   }).join("\n");
