@@ -4,5 +4,8 @@
   "private": true,
   "description": "IDE de documentos: Word, PowerPoint, Excel y Kanban como vistas de un mismo árbol de nodos con ID",
   "type": "module",
-  "scripts": { "test": "node --test" }
+  "scripts": {
+    "start": "node servidor/estatico.js",
+    "test": "node --test"
+  }
 }

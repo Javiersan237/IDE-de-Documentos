@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raíz · IDE de Documentos</title>
+<link rel="stylesheet" href="vistas/estilos.css">
+</head>
+<body>
+<div class="ide">
+  <header class="barra">
+    <b class="marca">Raíz</b>
+    <span class="archivo" id="archivo">ventas.raiz</span>
+    <nav class="vistas" role="tablist" aria-label="Vista">
+      <button role="tab" data-v="doc" aria-selected="true">Documento</button>
+      <button role="tab" data-v="hoja" aria-selected="false">Hoja</button>
+      <button role="tab" data-v="kan" aria-selected="false">Kanban</button>
+      <button role="tab" data-v="dia" aria-selected="false">Diapositivas</button>
+    </nav>
+    <div class="acciones">
+      <button id="deshacer" title="Ctrl+Z">Deshacer</button>
+      <label class="boton">Abrir<input type="file" id="abrir" accept=".raiz,.json,.md,.csv" hidden></label>
+      <button id="guardar">Guardar .raiz</button>
+      <select id="exportar" aria-label="Exportar">
+        <option value="">Exportar…</option>
+        <option value="md">Markdown (.md)</option>
+        <option value="html">Página web (.html)</option>
+        <option value="csv">Tablas (.csv)</option>
+        <option value="raiz">Raíz (.raiz / JSON)</option>
+      </select>
+      <button id="nuevo">Nuevo</button>
+    </div>
+  </header>
+
+  <aside class="arbol"><h2>Árbol de nodos</h2><ul id="arbol"></ul></aside>
+
+  <main class="lienzo" id="lienzo"></main>
+
+  <aside class="codigo">
+    <h2>El documento como código</h2>
+    <pre id="fuente"></pre>
+    <form id="cmd">
+      <input id="linea" autocomplete="off" spellcheck="false" placeholder='doc["k1"].mover("Hecho")' aria-label="Línea de código">
+      <button>Ejecutar</button>
+    </form>
+    <div class="ejemplos" id="ejemplos"></div>
+    <p id="error" role="status"></p>
+  </aside>
+
+  <footer class="pie">
+    <h2>Operaciones</h2>
+    <ul id="ops"></ul>
+  </footer>
+</div>
+<script type="module" src="vistas/app.js"></script>
+</body>
+</html>

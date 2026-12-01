@@ -2,7 +2,7 @@
 
 Un IDE para escribir y editar cualquier documento (Word, PowerPoint, Excel, Kanban, Markdown, HTML…) desde un solo lugar, con el ratón o con código.
 
-**Estado:** en proceso (fase 1: núcleo)
+**Estado:** prototipo funcional (fases 1 y 2): vistas Documento, Hoja, Kanban y Diapositivas, panel de código, Markdown/HTML/CSV
 
 Un solo IDE donde Word, PowerPoint, Excel y Kanban son **vistas** de un mismo árbol de nodos con ID.
 Se edita con el ratón o con código; los dos hacen la misma operación y todas las vistas se actualizan en tiempo real.
@@ -17,17 +17,25 @@ Idea de un profesor de Javier (1 dic 2026).
 | Carpeta | Qué va ahí | Fase |
 |---|---|---|
 | `nucleo/` | Árbol de nodos con ID, operaciones (`set`, `insertar`, `borrar`, `mover`), deshacer y avisos a las vistas | 1 ✅ empezado |
-| `vistas/` | Documento, Diapositivas, Hoja, Kanban y Código | 2–6 |
-| `adaptadores/` | Un archivo por formato: `importar` y `exportar` | 2–6 |
+| `vistas/` | La interfaz: Documento, Hoja, Kanban, Diapositivas y panel de código (`app.js`, `estilos.css`) | 2 ✅ prototipo |
+| `adaptadores/` | Un archivo por formato: Markdown (ida y vuelta), HTML, CSV y vista de código ✅; DOCX, XLSX y PPTX después | 2–6 |
 | `servidor/` | Conversión en Python (FastAPI + python-docx/pptx/openpyxl + Pandoc) | 5 |
 | `docs/` | Propuesta y decisiones | — |
 
 ## Empezar
 
+Solo necesita Node.js; no se instala nada más.
+
 ```bash
-cd "Documents/Programacion/Raiz"
-npm test          # corre las pruebas del núcleo (node --test), sin instalar nada
+npm start         # abre el IDE en http://localhost:5173
+npm test          # corre todas las pruebas (node --test)
 ```
+
+En el IDE:
+- **Con el ratón:** escribe en títulos, párrafos y celdas (Enter guarda, Esc cancela), arrastra tarjetas entre columnas, «+ Párrafo», «+ Tarjeta».
+- **Con código:** escribe una línea en el panel derecho, p. ej. `doc["k1"].mover("Hecho")` o `doc["tb1"].celda(1, 2) = 25`.
+- Las dos formas generan la **misma operación**: la ves abajo en «Operaciones», y se deshace igual (botón o Ctrl+Z).
+- **Abrir** `.raiz`, `.md` o `.csv`; **Guardar** `.raiz`; **Exportar** a Markdown, HTML, CSV o JSON. Lo último que editaste se guarda solo en el navegador.
 
 Ejemplo del núcleo:
 
