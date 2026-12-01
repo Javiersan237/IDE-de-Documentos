@@ -9,7 +9,6 @@ Se edita con el ratón o con código; los dos hacen la misma operación y todas 
 Idea de un profesor de Javier (1 dic 2026).
 
 - Propuesta completa (arquitectura, maqueta interactiva, formatos, herramientas, plan): `docs/propuesta.html`
-  y en línea en https://claude.ai/artifact/DRhxHmameL3qmhkbMcu75e
 - Herramientas y qué falta instalar: `HERRAMIENTAS.md`
 
 ## Estructura
