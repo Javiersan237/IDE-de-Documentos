@@ -34,7 +34,7 @@ La primera vez tarda un poco: Flet baja su ventana nativa una sola vez. Para act
   ```
 - Abajo, **Operaciones** muestra cada cambio y de dónde vino (ratón, código, deshacer o remoto).
 - **En vivo:** abre Raíz dos o más veces y edita en cualquier ventana: las demás cambian al instante (pycrdt, el Yjs de Python).
-  Arriba dice «● En vivo · N ventanas». Si cierras la primera, otra toma su lugar. Por ahora es solo entre ventanas de la misma computadora.
+  Arriba dice «● En vivo · N ventanas». Si cierras la primera, otra toma su lugar. Funciona entre ventanas de la misma computadora.
 - **Abrir:** `.raiz`, Word (`.docx`), Excel (`.xlsx`), PowerPoint (`.pptx`), Markdown (`.md`) o CSV.
 - **Exportar:** Word, Excel (con fórmulas =SUMA reales), PowerPoint (con gráficas), Markdown, HTML o CSV.
 - **Lo que Raíz aún no edita** (imágenes, ecuaciones, índices de Word) se conserva tal cual y regresa intacto al exportar a Word.
@@ -53,7 +53,6 @@ La primera vez tarda un poco: Flet baja su ventana nativa una sola vez. Para act
 
 ## Pendiente
 
-- **Dos computadoras en vivo:** abrir el transporte a la red local o Tailscale, con contraseña.
 - Abrir imágenes y ecuaciones de PowerPoint y Excel como nodos opacos (hoy solo en Word).
 
 ## Reglas
