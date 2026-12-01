@@ -9,6 +9,7 @@ import * as csv from "../adaptadores/csv.js";
 import * as texto from "../adaptadores/texto.js";
 import * as docx from "../adaptadores/docx.js";
 import * as xlsx from "../adaptadores/xlsx.js";
+import * as pptx from "../adaptadores/pptx.js";
 
 const { esc } = html;
 const $ = id => document.getElementById(id);
@@ -76,21 +77,13 @@ function vKan(r) {
   }<button data-nueva="${esc(c.id)}">+ Tarjeta</button></div>`).join("")}</div>`;
 }
 
-function vDia(r) {
-  const slides = [];
-  let cur = null;
-  for (const h of r.hijos) {
-    if (h.tipo === "titulo") slides.push(cur = { id: h.id, titulo: h.props.texto, cuerpo: [] });
-    else if (h.tipo === "tabla" || h.tipo === "tablero") { slides.push({ id: h.id, titulo: h.props.titulo || (h.tipo === "tabla" ? "Tabla" : "Tablero"), nodo: h }); cur = null; }
-    else { if (!cur) slides.push(cur = { id: h.id, titulo: "", cuerpo: [] }); cur.cuerpo.push(h); }
-  }
-  const dentro = s => {
-    if (!s.nodo) return s.cuerpo.map(p => `<p>${esc(p.props.texto)}</p>`).join("");
-    if (s.nodo.tipo === "tablero") return s.nodo.hijos.map(c => `<div class="barra-g"><span>${esc(c.props.titulo)}</span><i style="width:${c.hijos.length * 20}%"></i><b>${c.hijos.length}</b></div>`).join("");
-    const filas = s.nodo.props.filas.slice(1), max = Math.max(1, ...filas.map(suma));
-    return filas.map(f => `<div class="barra-g"><span>${esc(f[0])}</span><i style="width:${(suma(f) / max) * 100}%"></i><b>${suma(f)}</b></div>`).join("");
+function vDia(r) {   // las mismas diapositivas que salen en el .pptx
+  const dentro = d => {
+    const max = Math.max(1, ...d.barras.map(b => b.valor));
+    return d.textos.map(t => `<p>${esc(t)}</p>`).join("") +
+      d.barras.map(b => `<div class="barra-g"><span>${esc(b.etiqueta)}</span><i style="width:${(b.valor / max) * 100}%"></i><b>${b.valor}</b></div>`).join("");
   };
-  return `<div class="slides">${slides.map((s, i) => `<div class="slide" data-id="${esc(s.id)}"><h3>${esc(s.titulo)}</h3>${dentro(s)}<span class="num">${i + 1}</span></div>`).join("")}</div>`;
+  return `<div class="slides">${pptx.diapositivas(r).map((d, i) => `<div class="slide" data-id="${esc(d.id)}"><h3>${esc(d.titulo)}</h3>${dentro(d)}<span class="num">${i + 1}</span></div>`).join("")}</div>`;
 }
 
 const VISTAS = { doc: vDoc, hoja: vHoja, kan: vKan, dia: vDia };
@@ -200,6 +193,7 @@ $("exportar").addEventListener("change", e => {
   e.target.value = "";
   if (f === "md") descargar(nombre + ".md", md.exportar(r), "text/markdown");
   if (f === "html") descargar(nombre + ".html", html.exportar(r), "text/html");
+  if (f === "pptx") descargar(nombre + ".pptx", new Blob([pptx.exportar(r)], { type: pptx.TIPO }));
   if (f === "xlsx") descargar(nombre + ".xlsx", new Blob([xlsx.exportar(r)], { type: xlsx.TIPO }));
   if (f === "docx") descargar(nombre + ".docx", new Blob([docx.exportar(r)], { type: docx.TIPO }));
   if (f === "raiz") descargar(nombre + ".raiz", JSON.stringify(r, null, 2), "application/json");
