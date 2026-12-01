@@ -1,5 +1,7 @@
 // Adaptador Markdown: árbol de Raíz <-> texto .md (ida y vuelta).
 // titulo -> "# ", parrafo -> texto, tabla -> tabla GFM, tablero -> "## Título", columnas "### " y tareas "- [ ]" / "- [x]".
+import { tablerosSinTarjetas, nivel } from "./comun.js";
+
 const HECHO = /^(hecho|terminado|listo|done)$/i;
 
 const celdaMd = v => String(v).replace(/\|/g, "\\|").replace(/\n/g, " ");
@@ -7,7 +9,7 @@ const celdaMd = v => String(v).replace(/\|/g, "\\|").replace(/\n/g, " ");
 export function exportar(arbol) {
   const partes = [];
   for (const n of arbol.hijos) {
-    if (n.tipo === "titulo") partes.push(`# ${n.props.texto}`);
+    if (n.tipo === "titulo") partes.push(`${"#".repeat(nivel(n))} ${n.props.texto}`);
     else if (n.tipo === "parrafo") partes.push(n.props.texto);
     else if (n.tipo === "tabla") {
       const [cab, ...filas] = n.props.filas;
@@ -51,6 +53,8 @@ export function importar(md, nombre = "documento") {
     } else if ((m = l.match(/^### (.+)/)) && tablero) {
       columna = { id: id("c"), tipo: "columna", props: { titulo: m[1] }, hijos: [] };
       tablero.hijos.push(columna);
+    } else if ((m = l.match(/^### (.+)/))) {
+      cerrarParrafo(); raiz.hijos.push({ id: id("t"), tipo: "titulo", props: { texto: m[1], nivel: 3 } });
     } else if ((m = l.match(/^- \[[ xX]\] (.+)/)) && columna) {
       columna.hijos.push({ id: id("k"), tipo: "tarjeta", props: { texto: m[1] } });
     } else if (l.startsWith("|")) {
@@ -65,5 +69,5 @@ export function importar(md, nombre = "documento") {
     } else { tablero = null; parrafo.push(l.trim()); }
   }
   cerrarParrafo();
-  return raiz;
+  return tablerosSinTarjetas(raiz, c => ({ id: c.id, tipo: "titulo", props: { texto: c.props.titulo, nivel: 3 } }));
 }

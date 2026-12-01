@@ -2,6 +2,7 @@
 // titulo -> Título 1, parrafo -> Normal, tabla -> tabla con bordes (encabezado en negritas, números a la derecha),
 // tablero -> Título 2 + una lista de casillas por columna.
 import { zip } from "./zip.js";
+import { nivel } from "./comun.js";
 
 const x = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
@@ -20,7 +21,7 @@ function tabla(filas) {
 
 export function documentXml(arbol) {
   const cuerpo = arbol.hijos.map(n => {
-    if (n.tipo === "titulo") return p(n.props.texto, { estilo: "Heading1" });
+    if (n.tipo === "titulo") return p(n.props.texto, { estilo: "Heading" + nivel(n) });
     if (n.tipo === "parrafo") return p(n.props.texto);
     if (n.tipo === "tabla") return tabla(n.props.filas);
     if (n.tipo === "tablero") {
@@ -37,6 +38,7 @@ const ESTILOS = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:style
 <w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>
 <w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:keepNext/><w:spacing w:before="240" w:after="120"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:sz w:val="36"/></w:rPr></w:style>
 <w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:keepNext/><w:spacing w:before="200" w:after="80"/><w:outlineLvl w:val="1"/></w:pPr><w:rPr><w:b/><w:sz w:val="28"/></w:rPr></w:style>
+<w:style w:type="paragraph" w:styleId="Heading3"><w:name w:val="heading 3"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:keepNext/><w:spacing w:before="160" w:after="60"/><w:outlineLvl w:val="2"/></w:pPr><w:rPr><w:b/><w:sz w:val="24"/></w:rPr></w:style>
 </w:styles>`;
 
 export function exportar(arbol) {

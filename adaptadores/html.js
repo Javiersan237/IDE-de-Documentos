@@ -1,9 +1,11 @@
 // Adaptador HTML: página completa. Cada nodo conserva su ID como id="", listo para CSS o JavaScript.
+import { nivel } from "./comun.js";
+
 export const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 export function cuerpo(arbol) {
   return arbol.hijos.map(n => {
-    if (n.tipo === "titulo") return `<h1 id="${esc(n.id)}">${esc(n.props.texto)}</h1>`;
+    if (n.tipo === "titulo") return `<h${nivel(n)} id="${esc(n.id)}">${esc(n.props.texto)}</h${nivel(n)}>`;
     if (n.tipo === "parrafo") return `<p id="${esc(n.id)}">${esc(n.props.texto)}</p>`;
     if (n.tipo === "tabla") {
       const [cab, ...filas] = n.props.filas;

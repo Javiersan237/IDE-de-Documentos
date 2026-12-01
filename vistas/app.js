@@ -10,6 +10,7 @@ import * as texto from "../adaptadores/texto.js";
 import * as docx from "../adaptadores/docx.js";
 import * as xlsx from "../adaptadores/xlsx.js";
 import * as pptx from "../adaptadores/pptx.js";
+import * as docxLeer from "../adaptadores/docx-leer.js";
 
 const { esc } = html;
 const $ = id => document.getElementById(id);
@@ -46,7 +47,7 @@ function tabla(t, clase = "") {
 
 function vDoc(r) {
   return `<article class="doc">${r.hijos.map(h => {
-    if (h.tipo === "titulo") return editable("h1", h, "texto");
+    if (h.tipo === "titulo") return editable("h" + Math.min(3, h.props.nivel || 1), h, "texto");
     if (h.tipo === "parrafo") return editable("p", h, "texto");
     if (h.tipo === "tabla") return tabla(h);
     if (h.tipo === "tablero") return `<section data-id="${esc(h.id)}"><h2>${esc(h.props.titulo || "Tablero")}</h2>${h.hijos.map(c =>
@@ -206,9 +207,11 @@ $("exportar").addEventListener("change", e => {
 $("abrir").addEventListener("change", async e => {
   const f = e.target.files[0]; e.target.value = "";
   if (!f) return;
-  const base = f.name.replace(/\.[^.]+$/, ""), t = await f.text();
+  const base = f.name.replace(/\.[^.]+$/, "");
   try {
-    if (/\.md$/i.test(f.name)) abrirArbol(md.importar(t, base), base);
+    const t = /\.docx$/i.test(f.name) ? null : await f.text();
+    if (/\.docx$/i.test(f.name)) abrirArbol(await docxLeer.importar(new Uint8Array(await f.arrayBuffer()), base), base);
+    else if (/\.md$/i.test(f.name)) abrirArbol(md.importar(t, base), base);
     else if (/\.csv$/i.test(f.name)) abrirArbol({ id: "doc", tipo: "documento", props: { nombre: base }, hijos: [{ id: "tb1", tipo: "tabla", props: { titulo: base, filas: csv.importarTabla(t.replace(/^﻿/, "")) } }] }, base);
     else {
       const a = JSON.parse(t);

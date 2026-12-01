@@ -17,7 +17,7 @@ Idea de un profesor de Javier (1 dic 2026).
 |---|---|---|
 | `nucleo/` | Árbol de nodos con ID, operaciones (`set`, `insertar`, `borrar`, `mover`), deshacer y avisos a las vistas | 1 ✅ empezado |
 | `vistas/` | La interfaz: Documento, Hoja, Kanban, Diapositivas y panel de código (`app.js`, `estilos.css`) | 2 ✅ prototipo |
-| `adaptadores/` | Un archivo por formato: Markdown (ida y vuelta), HTML, CSV, vista de código, Word (.docx), Excel (.xlsx) y PowerPoint (.pptx), sin librerías ✅ | 2–6 |
+| `adaptadores/` | Un archivo por formato: Markdown (ida y vuelta), HTML, CSV, vista de código, Word (.docx, abrir y exportar), Excel (.xlsx) y PowerPoint (.pptx), sin librerías ✅ | 2–6 |
 | `servidor/` | Conversión en Python (FastAPI + python-docx/pptx/openpyxl + Pandoc) | 5 |
 | `docs/` | Propuesta y decisiones | — |
 
@@ -54,7 +54,7 @@ En el IDE:
 - **Con el ratón:** escribe en títulos, párrafos y celdas (Enter guarda, Esc cancela), arrastra tarjetas entre columnas, «+ Párrafo», «+ Tarjeta».
 - **Con código:** escribe una línea en el panel derecho, p. ej. `doc["k1"].mover("Hecho")` o `doc["tb1"].celda(1, 2) = 25`.
 - Las dos formas generan la **misma operación**: la ves abajo en «Operaciones», y se deshace igual (botón o Ctrl+Z).
-- **Abrir** `.raiz`, `.md` o `.csv`; **Guardar** `.raiz`; **Exportar** a Word (.docx), Excel (.xlsx), PowerPoint (.pptx), Markdown, HTML, CSV o JSON. Lo último que editaste se guarda solo en el navegador.
+- **Abrir** `.raiz`, `.md`, `.csv` o **Word (`.docx`)**; **Guardar** `.raiz`; **Exportar** a Word (.docx), Excel (.xlsx), PowerPoint (.pptx), Markdown, HTML, CSV o JSON. Lo último que editaste se guarda solo en el navegador.
 
 Ejemplo del núcleo:
 
