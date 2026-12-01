@@ -7,6 +7,7 @@ import * as md from "../adaptadores/markdown.js";
 import * as html from "../adaptadores/html.js";
 import * as csv from "../adaptadores/csv.js";
 import * as texto from "../adaptadores/texto.js";
+import * as docx from "../adaptadores/docx.js";
 
 const { esc } = html;
 const $ = id => document.getElementById(id);
@@ -198,6 +199,7 @@ $("exportar").addEventListener("change", e => {
   e.target.value = "";
   if (f === "md") descargar(nombre + ".md", md.exportar(r), "text/markdown");
   if (f === "html") descargar(nombre + ".html", html.exportar(r), "text/html");
+  if (f === "docx") descargar(nombre + ".docx", new Blob([docx.exportar(r)], { type: docx.TIPO }));
   if (f === "raiz") descargar(nombre + ".raiz", JSON.stringify(r, null, 2), "application/json");
   if (f === "csv") {
     const tablas = csv.exportar(r);
