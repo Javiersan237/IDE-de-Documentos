@@ -21,14 +21,34 @@ Idea de un profesor de Javier (1 dic 2026).
 | `servidor/` | Conversión en Python (FastAPI + python-docx/pptx/openpyxl + Pandoc) | 5 |
 | `docs/` | Propuesta y decisiones | — |
 
-## Empezar
+## Instalar en otra computadora (p. ej. tu laptop)
 
-Solo necesita Node.js; no se instala nada más.
+Raíz no usa librerías: lo único que necesita es **Node.js** y un navegador (Chrome, Edge o Firefox).
+No hay `npm install`, no se instala nada más y no pide internet para funcionar.
 
-```bash
-npm start         # abre el IDE en http://localhost:5173
-npm test          # corre todas las pruebas (node --test)
-```
+1. **Instala Node.js** (versión 20 LTS o más nueva), solo de la página oficial: https://nodejs.org → botón **LTS** → siguiente, siguiente, instalar.
+   Para comprobarlo, abre una terminal (en Windows: tecla Windows → «PowerShell») y escribe `node --version`. Debe salir algo como `v22.x.x`.
+2. **Descarga el proyecto**, de una de estas dos formas:
+   - **Con Git** (si lo tienes instalado):
+     ```bash
+     git clone https://github.com/Javiersan237/IDE-de-Documentos.git
+     cd IDE-de-Documentos
+     ```
+   - **Sin Git:** en la página del repo, botón verde **Code → Download ZIP**, descomprímelo y abre una terminal dentro de la carpeta
+     (en Windows: abre la carpeta, escribe `powershell` en la barra de la dirección y Enter).
+3. **Ábrelo:**
+   ```bash
+   npm start
+   ```
+   y entra en el navegador a **http://localhost:5173**. Para cerrarlo, en la terminal: `Ctrl + C`.
+4. **Para actualizar** a la versión más nueva: `git pull` dentro de la carpeta (o vuelve a descargar el ZIP).
+   Tus documentos no se pierden: los guardas como `.raiz`, y el último que editaste queda en el navegador.
+
+Si `npm start` dice que el puerto está ocupado, usa otro: en PowerShell `$env:PUERTO=5174; npm start`.
+
+Para correr las pruebas: `npm test`.
+
+## Cómo se usa
 
 En el IDE:
 - **Con el ratón:** escribe en títulos, párrafos y celdas (Enter guarda, Esc cancela), arrastra tarjetas entre columnas, «+ Párrafo», «+ Tarjeta».
