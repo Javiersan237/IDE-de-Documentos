@@ -14,7 +14,7 @@ test("xlsx: nombres de hoja válidos y sin repetirse", () => {
     { id: "tb1", tipo: "tabla", props: { titulo: "Ventas: [enero]/febrero", filas: [["a"], [1]] } },
     { id: "tb2", tipo: "tabla", props: { titulo: "ventas  [enero] febrero", filas: [["a"], [1]] } } ] };
   const [h1, h2] = hojas(a).map(h => h.nombre);
-  assert.ok(!/[[\]:*?/\]/.test(h1 + h2) && h1.length <= 31 && h2.length <= 31);
+  assert.ok(![..."[]:*?/\\"].some(c => (h1 + h2).includes(c)) && h1.length <= 31 && h2.length <= 31);
   assert.notEqual(h1.toLowerCase(), h2.toLowerCase());
 });
 
