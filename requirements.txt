@@ -1,0 +1,21 @@
+# Las mismas versiones exactas que ya usa la app «Claude Code PC» en esta computadora.
+# Instalar SOLO con: pip install --only-binary=:all: -r requirements.txt   (ruedas ya compiladas: no corre código al instalar)
+flet==1.0.4
+flet-desktop==1.0.4
+anyio==4.16.0
+certifi==2026.11.20
+h11==0.16.0
+httpcore==1.0.9
+httpx==0.29.0
+idna==3.20
+markdown-it-py==4.3.0
+mdurl==0.1.2
+msgpack==1.2.4
+oauthlib==4.0.1
+pillow==13.0.0
+psutil==7.2.2
+Pygments==2.21.0
+repath==0.9.0
+rich==15.0.0
+six==1.17.0
+typing_extensions==4.16.0
