@@ -11,6 +11,7 @@ import * as docx from "../adaptadores/docx.js";
 import * as xlsx from "../adaptadores/xlsx.js";
 import * as pptx from "../adaptadores/pptx.js";
 import * as docxLeer from "../adaptadores/docx-leer.js";
+import * as xlsxLeer from "../adaptadores/xlsx-leer.js";
 
 const { esc } = html;
 const $ = id => document.getElementById(id);
@@ -209,8 +210,9 @@ $("abrir").addEventListener("change", async e => {
   if (!f) return;
   const base = f.name.replace(/\.[^.]+$/, "");
   try {
-    const t = /\.docx$/i.test(f.name) ? null : await f.text();
+    const binario = /\.(docx|xlsx)$/i.test(f.name), t = binario ? null : await f.text();
     if (/\.docx$/i.test(f.name)) abrirArbol(await docxLeer.importar(new Uint8Array(await f.arrayBuffer()), base), base);
+    else if (/\.xlsx$/i.test(f.name)) abrirArbol(await xlsxLeer.importar(new Uint8Array(await f.arrayBuffer()), base), base);
     else if (/\.md$/i.test(f.name)) abrirArbol(md.importar(t, base), base);
     else if (/\.csv$/i.test(f.name)) abrirArbol({ id: "doc", tipo: "documento", props: { nombre: base }, hijos: [{ id: "tb1", tipo: "tabla", props: { titulo: base, filas: csv.importarTabla(t.replace(/^﻿/, "")) } }] }, base);
     else {
