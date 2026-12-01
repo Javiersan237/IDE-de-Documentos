@@ -53,9 +53,19 @@ def describir(op):
     return f'borrar {op["id"]}'
 
 
+def en_bucle(metodo):
+    """Corre el método en el bucle de Flet: el núcleo, pycrdt y la red viven en un solo hilo, así nunca chocan."""
+    def envuelto(self, *args, **kw):
+        async def correr():
+            metodo(self, *args, **kw)
+        self.page.run_task(correr)
+    return envuelto
+
+
 class App:
     def __init__(self, page: ft.Page):
         self.page, self.sel, self.ops, self.nombre = page, None, [], "ventas"
+        self.puente, self.red, self.vivo_listo = None, None, False
         self.vista = os.environ.get("RAIZ_VISTA") if os.environ.get("RAIZ_VISTA") in dict(VISTAS) else "doc"
         page.title = "Raíz · IDE de documentos"
         page.bgcolor, page.padding, page.theme_mode = C["fondo"], 0, ft.ThemeMode.DARK
@@ -67,6 +77,7 @@ class App:
 
         self.c_vistas = ft.Row(spacing=6)
         self.c_archivo = txt("", 13, C["suave"])
+        self.c_vivo = txt("Conectando…", 12.5, C["suave"])
         self.c_lienzo = ft.Column(scroll=ft.ScrollMode.AUTO, expand=True, spacing=12, horizontal_alignment=ft.CrossAxisAlignment.STRETCH)
         self.c_arbol = ft.Column(scroll=ft.ScrollMode.AUTO, spacing=0, expand=True)
         self.c_fuente = ft.Text("", font_family=MONO, size=12.5, color=C["tinta"], selectable=True)
@@ -79,7 +90,7 @@ class App:
             content=ft.Container(txt("Exportar ▾", 13.5, weight=ft.FontWeight.W_600), padding=ft.Padding(12, 8, 12, 8), border_radius=6, border=ft.Border.all(1, C["borde"])),
             items=[ft.PopupMenuItem(content=t, on_click=lambda e, f=f: page.run_task(self.exportar, f)) for f, t in
                    [("docx", "Word (.docx)"), ("xlsx", "Excel (.xlsx)"), ("pptx", "PowerPoint (.pptx)"), ("md", "Markdown (.md)"), ("html", "Página web (.html)"), ("csv", "Tablas (.csv)")]])
-        barra = ft.Container(ft.Row([txt("Raíz", 21, weight=ft.FontWeight.W_700, font=SERIF), self.c_archivo, ft.Container(width=10), self.c_vistas, ft.Container(expand=True),
+        barra = ft.Container(ft.Row([txt("Raíz", 21, weight=ft.FontWeight.W_700, font=SERIF), self.c_archivo, self.c_vivo, ft.Container(width=10), self.c_vistas, ft.Container(expand=True),
                                      boton("Deshacer", lambda e: self.deshacer()), boton("Abrir", lambda e: page.run_task(self.abrir)),
                                      boton("Guardar", lambda e: page.run_task(self.guardar)), exportar, boton("Nuevo", lambda e: self.nuevo())],
                                     spacing=10, vertical_alignment=ft.CrossAxisAlignment.CENTER),
@@ -103,6 +114,31 @@ class App:
             self.abrir_arbol(previo["arbol"] if previo else ejemplo(), previo.get("nombre") if previo else None)
         except Exception:
             self.abrir_arbol(ejemplo())
+        page.run_task(self.encender_vivo)
+
+    # ------------------------------------------------------------ en vivo: varias ventanas del mismo documento
+    async def encender_vivo(self):
+        """Puente con pycrdt + red local entre ventanas. Todo corre en el bucle de Flet (un solo hilo: sin choques)."""
+        try:
+            from raiz.colaboracion.puente import Puente
+            from raiz.colaboracion.red import Red
+        except ImportError:   # pycrdt no instalado: todo lo demás funciona igual
+            self.c_vivo.value = "Sin tiempo real (falta pycrdt: corre instalar.ps1)"
+            return self.page.update()
+        self.puente = Puente()
+        self.puente.enlazar(self.m)
+
+        def listo(recibido):
+            if not recibido and self.puente.vacio():
+                self.puente.volcar(self.m.arbol())   # somos la primera ventana: nuestro documento es el de todas
+            self.vivo_listo = True
+
+        def pares(n):
+            self.c_vivo.value = f"● En vivo · {n + 1} ventanas" if n else "● En vivo · solo esta ventana"
+            self.c_vivo.color = C["pizarra"] if n else C["suave"]
+            self.page.update()
+        self.red = Red(self.puente, listo=listo, pares=pares)
+        await self.red.iniciar()
 
     # ------------------------------------------------------------ documento
     def abrir_arbol(self, arbol, nombre=None):
@@ -110,10 +146,16 @@ class App:
         self.nombre = nombre or (arbol.get("props") or {}).get("nombre") or "documento"
         self.ops, self.sel = [], None
         self.m.al_cambiar(self.al_cambiar)
+        if self.puente:   # abrir o «Nuevo»: las demás ventanas también cambian
+            self.puente.enlazar(self.m)
+            if self.vivo_listo:
+                self.puente.volcar(self.m.arbol())
         self.guardar_ultimo()
         self.pintar()
 
     def al_cambiar(self, op, origen):
+        if op["op"] == "cargar":
+            self.nombre = (self.m.arbol().get("props") or {}).get("nombre") or self.nombre
         self.ops.insert(0, (op, origen))
         del self.ops[40:]
         self.guardar_ultimo()
@@ -140,10 +182,12 @@ class App:
         except ErrorRaiz as e:
             self.aviso(str(e))
 
+    @en_bucle
     def fijar(self, id_, prop, valor):
         if (self.m.nodo(id_)["props"].get(prop) or "") != valor:
             self.aplicar({"op": "set", "id": id_, "prop": prop, "valor": valor})
 
+    @en_bucle
     def fijar_celda(self, id_, f, c, valor):
         filas = [list(r) for r in self.m.nodo(id_)["props"]["filas"]]
         nuevo = numero(valor) if f > 0 else valor
@@ -151,12 +195,18 @@ class App:
             filas[f][c] = nuevo
             self.aplicar({"op": "set", "id": id_, "prop": "filas", "valor": filas})
 
+    @en_bucle
     def agregar(self, tipo):
         r = self.m.arbol()
         pos = next((i for i, h in enumerate(r["hijos"]) if h["tipo"] == "tablero"), None)
         self.aplicar({"op": "insertar", "padre": r["id"], "pos": pos,
                       "nodo": {"id": nuevo_id(self.m, "t" if tipo == "titulo" else "p"), "tipo": tipo, "props": {"texto": "Título nuevo" if tipo == "titulo" else "Párrafo nuevo"}}})
 
+    @en_bucle
+    def nueva_tarjeta(self, columna):
+        self.aplicar({"op": "insertar", "padre": columna, "nodo": {"id": nuevo_id(self.m, "k"), "tipo": "tarjeta", "props": {"texto": "Tarjeta nueva"}}})
+
+    @en_bucle
     def mover(self, tarjeta, columna):
         if tarjeta and self.m.nodo(tarjeta)["padre"] != columna:
             self.aplicar({"op": "mover", "id": tarjeta, "padre": columna})
@@ -256,7 +306,7 @@ class App:
                 tarjetas.append(ft.Draggable(group="tarjeta", data=k["id"], content=tarjeta,
                                              content_feedback=ft.Container(txt(k["props"]["texto"], 14), bgcolor=C["tarjeta"], padding=10, border_radius=6, width=220, opacity=0.9)))
             contenido = ft.Container(ft.Column([self.editable(c, "titulo", 15, ft.FontWeight.W_700), *tarjetas,
-                                                boton("+ Tarjeta", lambda e, cid=c["id"]: self.aplicar({"op": "insertar", "padre": cid, "nodo": {"id": nuevo_id(self.m, "k"), "tipo": "tarjeta", "props": {"texto": "Tarjeta nueva"}}}))],
+                                                boton("+ Tarjeta", lambda e, cid=c["id"]: self.nueva_tarjeta(cid))],
                                                spacing=8), bgcolor=C["panel"], padding=10, border_radius=8, width=230)
             columnas.append(ft.DragTarget(group="tarjeta", content=contenido, on_accept=lambda e, cid=c["id"]: self.mover(e.src.data, cid)))
         return [txt("Arrastra las tarjetas entre columnas (o usa ◀ ▶). El texto se edita ahí mismo.", 12.5, C["suave"]),
@@ -306,6 +356,7 @@ class App:
         self.c_linea.value = x
         self.page.update()
 
+    @en_bucle
     def correr(self):
         try:
             ejecutar(self.m, self.c_linea.value or "")
@@ -314,10 +365,12 @@ class App:
         except ErrorRaiz as e:
             self.aviso(str(e))
 
+    @en_bucle
     def deshacer(self):
         if not self.m.deshacer():
             self.aviso("No hay nada que deshacer.")
 
+    @en_bucle
     def nuevo(self):
         self.guardar_ultimo(RESPALDO)
         self.abrir_arbol({"id": "doc", "tipo": "documento", "props": {"nombre": "nuevo"}, "hijos": [

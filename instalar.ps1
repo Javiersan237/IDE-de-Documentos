@@ -5,7 +5,7 @@ $ErrorActionPreference = "Stop"
 $aqui = Split-Path -Parent $MyInvocation.MyCommand.Path
 $py = Get-Command py -ErrorAction SilentlyContinue
 $python = if ($py) { "py" } else { (Get-Command python -ErrorAction SilentlyContinue).Source }
-if (-not $python) { throw "Falta Python 3.10 o más nuevo: instálalo desde https://www.python.org/downloads/ (marca «Add python.exe to PATH»)." }
+if (-not $python) { throw "Falta Python 3.11 o más nuevo: instálalo desde https://www.python.org/downloads/ (marca «Add python.exe to PATH»)." }
 Write-Host "1/3 Creando el entorno .venv…"
 & $python -m venv (Join-Path $aqui ".venv")
 Write-Host "2/3 Instalando Flet y sus dependencias (versiones exactas)…"
