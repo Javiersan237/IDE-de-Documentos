@@ -18,13 +18,14 @@ Idea de un profesor de Javier (1 dic 2026).
 | `nucleo/` | Árbol de nodos con ID, operaciones (`set`, `insertar`, `borrar`, `mover`), deshacer y avisos a las vistas | 1 ✅ empezado |
 | `vistas/` | La interfaz: Documento, Hoja, Kanban, Diapositivas y panel de código (`app.js`, `estilos.css`) | 2 ✅ prototipo |
 | `adaptadores/` | Un archivo por formato: Markdown (ida y vuelta), HTML, CSV, vista de código, Word (.docx), Excel (.xlsx) y PowerPoint (.pptx) para abrir y exportar, sin librerías ✅ | 2–6 |
+| `colaboracion/` | Tiempo real: `puente.js` (núcleo ↔ Yjs) y `pestanas.js` (BroadcastChannel entre ventanas) | 3 ✅ |
 | `servidor/` | Conversión en Python (FastAPI + python-docx/pptx/openpyxl + Pandoc) | 5 |
 | `docs/` | Propuesta y decisiones | — |
 
 ## Instalar en otra computadora (p. ej. tu laptop)
 
-Raíz no usa librerías: lo único que necesita es **Node.js** y un navegador (Chrome, Edge o Firefox).
-No hay `npm install`, no se instala nada más y no pide internet para funcionar.
+Necesita **Node.js** y un navegador (Chrome, Edge o Firefox). La única librería es **Yjs** (tiempo real), auditada y fijada a versiones
+exactas (`docs/auditoria-yjs.md`); el archivo `.npmrc` impide que corra cualquier script al instalar. Funciona sin internet.
 
 1. **Instala Node.js** (versión 20 LTS o más nueva), solo de la página oficial: https://nodejs.org → botón **LTS** → siguiente, siguiente, instalar.
    Para comprobarlo, abre una terminal (en Windows: tecla Windows → «PowerShell») y escribe `node --version`. Debe salir algo como `v22.x.x`.
@@ -36,12 +37,17 @@ No hay `npm install`, no se instala nada más y no pide internet para funcionar.
      ```
    - **Sin Git:** en la página del repo, botón verde **Code → Download ZIP**, descomprímelo y abre una terminal dentro de la carpeta
      (en Windows: abre la carpeta, escribe `powershell` en la barra de la dirección y Enter).
-3. **Ábrelo:**
+3. **Instala Yjs** (una sola vez, ~1 MB, las versiones exactas del `package-lock.json`):
+   ```bash
+   npm ci
+   ```
+   Si te lo saltas, Raíz funciona igual pero sin tiempo real.
+4. **Ábrelo:**
    ```bash
    npm start
    ```
    y entra en el navegador a **http://localhost:5173**. Para cerrarlo, en la terminal: `Ctrl + C`.
-4. **Para actualizar** a la versión más nueva: `git pull` dentro de la carpeta (o vuelve a descargar el ZIP).
+5. **Para actualizar** a la versión más nueva: `git pull` y otra vez `npm ci` dentro de la carpeta (o vuelve a descargar el ZIP).
    Tus documentos no se pierden: los guardas como `.raiz`, y el último que editaste queda en el navegador.
 
 Si `npm start` dice que el puerto está ocupado, usa otro: en PowerShell `$env:PUERTO=5174; npm start`.
@@ -54,6 +60,8 @@ En el IDE:
 - **Con el ratón:** escribe en títulos, párrafos y celdas (Enter guarda, Esc cancela), arrastra tarjetas entre columnas, «+ Párrafo», «+ Tarjeta».
 - **Con código:** escribe una línea en el panel derecho, p. ej. `doc["k1"].mover("Hecho")` o `doc["tb1"].celda(1, 2) = 25`.
 - Las dos formas generan la **misma operación**: la ves abajo en «Operaciones», y se deshace igual (botón o Ctrl+Z).
+- **En vivo:** abre Raíz en dos pestañas o ventanas del mismo navegador y edita en cualquiera: la otra cambia al instante (Yjs).
+  Arriba dice «En vivo · 2 ventanas». Para editar entre dos computadoras falta un proveedor de red (y-websocket o y-webrtc), que se audita aparte.
 - **Lo que Raíz aún no edita** (imágenes, ecuaciones, índices de Word) se conserva tal cual como «nodo opaco» y regresa intacto al exportar a Word.
 - **Abrir** `.raiz`, `.md`, `.csv`, **Word (`.docx`)**, **Excel (`.xlsx`)** o **PowerPoint (`.pptx`)**; **Guardar** `.raiz`; **Exportar** a Word (.docx), Excel (.xlsx), PowerPoint (.pptx), Markdown, HTML, CSV o JSON. Lo último que editaste se guarda solo en el navegador.
 

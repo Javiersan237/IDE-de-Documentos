@@ -72,5 +72,15 @@ export function crearModelo(raiz = { id: "raiz", tipo: "documento", props: {}, h
 
   const buscar = filtro => [...nodos.values()].filter(n => Object.entries(filtro).every(([k, v]) => n[k] === v));
 
-  return { aplicar, deshacer, arbol, nodo, buscar, historial, alCambiar: f => (oyentes.add(f), () => oyentes.delete(f)) };
+  // Reemplaza todo el árbol con el que llegó de otra ventana o persona. No entra al historial (no se deshace
+  // aquí: lo deshace quien lo hizo), pero el historial local se conserva para seguir deshaciendo lo propio.
+  function cargar(nuevo, origen = "remoto") {
+    const respaldo = new Map(nodos);
+    nodos.clear();
+    try { registrar(nuevo); } catch (e) { nodos.clear(); respaldo.forEach((v, k) => nodos.set(k, v)); throw e; }
+    raiz = nuevo;
+    for (const f of oyentes) f({ op: "cargar" }, origen);
+  }
+
+  return { aplicar, deshacer, arbol, nodo, buscar, cargar, historial, alCambiar: f => (oyentes.add(f), () => oyentes.delete(f)) };
 }

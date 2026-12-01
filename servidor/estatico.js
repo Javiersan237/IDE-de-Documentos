@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const RAIZ = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const PUERTO = Number(process.env.PUERTO) || 5173;
-const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
+const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
                 ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".md": "text/markdown; charset=utf-8" };
 
 createServer(async (pet, res) => {
@@ -15,8 +15,9 @@ createServer(async (pet, res) => {
   const archivo = normalize(join(RAIZ, ruta === "/" ? "index.html" : ruta));
   if (!archivo.startsWith(RAIZ + sep)) { res.writeHead(403).end(); return; }   // nada fuera de la carpeta del proyecto
   try {
-    const datos = await readFile(archivo);
-    res.writeHead(200, { "Content-Type": TIPOS[extname(archivo)] || "application/octet-stream", "Cache-Control": "no-store" }).end(datos);
+    // «lib0/array» llega como /node_modules/lib0/array: si no existe tal cual, se prueba con .js
+    const datos = await readFile(archivo).catch(e => (extname(archivo) ? Promise.reject(e) : readFile(archivo + ".js")));
+    res.writeHead(200, { "Content-Type": TIPOS[extname(archivo) || ".js"] || "application/octet-stream", "Cache-Control": "no-store" }).end(datos);
   } catch {
     res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }).end("No existe: " + ruta);
   }

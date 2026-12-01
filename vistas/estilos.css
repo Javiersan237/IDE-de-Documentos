@@ -8,6 +8,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,[contenteditable]:
 .ide{height:100%;display:grid;grid-template-columns:200px minmax(0,1fr) 360px;grid-template-rows:auto minmax(0,1fr) 150px;grid-template-areas:"barra barra barra" "arbol lienzo codigo" "arbol pie codigo"}
 .barra{grid-area:barra;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--rule)}
 .marca{font:600 20px Georgia,serif}
+.vivo{font-size:12.5px;color:var(--mute);padding:2px 8px;border:1px solid var(--rule)}.vivo.con{color:#fff;background:var(--slate);border-color:var(--slate)}
 .archivo{color:var(--mute);font-size:13px}
 .vistas,.acciones{display:flex;flex-wrap:wrap;gap:6px}
 .acciones{margin-left:auto}
@@ -31,7 +32,7 @@ pre .id{cursor:pointer}
 #ops{list-style:none;margin:0;padding:0;font:12.5px ui-monospace,Consolas,monospace}
 #ops li{display:flex;gap:8px;padding:1px 0}
 .org{font:600 11px system-ui,sans-serif;padding:1px 6px;background:var(--pan);color:var(--mute);min-width:5.5em;text-align:center}
-.org.código{background:var(--slate);color:var(--bg)}.org.deshacer{background:var(--red);color:#fff}
+.org.remoto{background:#7a5bb5;color:#fff}.org.código{background:var(--slate);color:var(--bg)}.org.deshacer{background:var(--red);color:#fff}
 /* vistas */
 .sel-n{box-shadow:0 0 0 2px var(--red)}
 .doc h1{font:600 30px/1.15 Georgia,serif;margin:0 0 10px}

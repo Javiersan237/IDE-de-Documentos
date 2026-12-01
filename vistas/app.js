@@ -28,8 +28,30 @@ function abrirArbol(arbol, n) {
   m = crearModelo(arbol);
   nombre = n || arbol.props?.nombre || "documento";
   ops.length = 0; sel = null;
-  m.alCambiar((op, origen) => { ops.unshift({ op, origen }); ops.length = Math.min(ops.length, 40); guardarLocal(); pintar(); });
+  m.alCambiar((op, origen) => {
+    if (op.op === "cargar") nombre = m.arbol().props?.nombre || nombre;
+    ops.unshift({ op, origen }); ops.length = Math.min(ops.length, 40); guardarLocal(); pintar();
+  });
+  if (vivo) { vivo.enlazar(m); if (vivo.listo) vivo.volcar(m.arbol()); }   // abrir/nuevo: las demás ventanas también cambian
   guardarLocal(); pintar();
+}
+
+// ---------------------------------------------------------------- en vivo (Yjs): varias ventanas del mismo documento
+let vivo = null;
+async function encenderVivo() {
+  try {
+    const [{ crearPuente }, { conectarPestanas }] = await Promise.all([import("../colaboracion/puente.js"), import("../colaboracion/pestanas.js")]);
+    const p = crearPuente();
+    vivo = { ...p, listo: false };
+    vivo.enlazar(m);
+    conectarPestanas(p.doc, {
+      listo: recibido => { if (!recibido && p.vacio()) p.volcar(m.arbol()); vivo.listo = true; },   // solo la primera ventana pone el documento
+      pares: n => { $("vivo").textContent = n ? `● En vivo · ${n + 1} ventanas` : "● En vivo · solo esta ventana"; $("vivo").classList.toggle("con", n > 0); },
+    });
+  } catch (e) {   // sin node_modules (no se corrió npm install) o navegador sin BroadcastChannel: todo lo demás sigue igual
+    $("vivo").textContent = "Sin tiempo real (corre npm install)";
+    console.warn("Raíz: tiempo real apagado:", e);
+  }
 }
 function guardarLocal() { try { localStorage.setItem(GUARDADO, JSON.stringify({ nombre, arbol: m.arbol() })); } catch { /* sin almacenamiento: sigue funcionando */ } }
 function cargarLocal() { try { return JSON.parse(localStorage.getItem(GUARDADO)); } catch { return null; } }
@@ -101,6 +123,7 @@ const rama = n => `<li><button data-sel="${esc(n.id)}" class="${sel === n.id ? "
   n.hijos?.length ? `<ul>${n.hijos.map(rama).join("")}</ul>` : ""}</li>`;
 
 function describir(op) {
+  if (op.op === "cargar") return "cambios que llegaron de otra ventana";
   if (op.op === "set") return `set ${op.id}.${op.prop}${op.prop === "filas" ? "" : " = " + JSON.stringify(op.valor).slice(0, 40)}`;
   if (op.op === "mover") return `mover ${op.id} → ${op.padre}`;
   if (op.op === "insertar") return `insertar ${op.nodo.id} (${op.nodo.tipo}) en ${op.padre}`;
@@ -243,3 +266,4 @@ $("nuevo").addEventListener("click", () => {
 const previo = cargarLocal();
 try { abrirArbol(previo?.arbol || ejemplo(), previo?.nombre); }
 catch { abrirArbol(ejemplo()); }
+encenderVivo();
